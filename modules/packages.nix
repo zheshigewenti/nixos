@@ -54,8 +54,7 @@ in {
       nmap
 
       # 虚拟机与游戏
-      quickgui
-      virt-viewer
+      quickemu
       vcmi
     ];
   };
