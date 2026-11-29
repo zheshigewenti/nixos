@@ -12,7 +12,7 @@ nix run github:nix-community/nixos-anywhere -- \
   root@<IP>
 ```
 - `--build-on local` 在 xps 上构建（能用本地代理），之后整个闭包推到目标机。
-- `--generate-hardware-config nixos-facter` 让 nixos-anywhere **在目标机上自动生成硬件报告**，写到 `hosts/desktop-facter.json`，不用手动复制。
+- `--generate-hardware-config nixos-facter` 让nixos-anywhere在目标机上自动生成硬件报告，写到 `hosts/desktop-facter.json`，不用手动复制。
 - `path:$PWD` 让 flake 看到本地未提交的改动。
 - 会清空 `my.disk.device` 指向的整块磁盘。
 - 初始密码 `1234`，第一次登录后执行 `passwd` 改掉。
