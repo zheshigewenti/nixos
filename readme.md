@@ -40,8 +40,6 @@ nix flake update
 sudo nixos-rebuild build --flake .#xps
 # 实际部署
 sudo nixos-rebuild switch --flake .#xps
-# 代理部署
-ALL_PROXY=socks5://127.0.0.1:7897 sudo -E nixos-rebuild switch --flake .#xps
 # 远程部署
 sudo nixos-rebuild switch --flake github:zheshigewenti/nixos#xps
 # 重新安装 systemd-boot
@@ -98,7 +96,6 @@ hosts/
   desktop.nix         # 通用安装模板（disko + nixos-anywhere + facter）
   desktop-facter.json # desktop的硬件报告（nixos-facter 生成）
 keys/
-  desktop-authorized-keys.nix
-                      # desktop的SSH公钥（装完即可远程登录）
+  desktop-authorized-keys.nix # desktop的SSH公钥（装完即可远程登录）
 ```
 
