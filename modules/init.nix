@@ -3,7 +3,7 @@
     ./boot.nix
     ./nix.nix
     ./network.nix
-    ./clash.nix
+    ./singbox.nix
     ./gnome.nix
     ./graphics.nix
     ./packages.nix
