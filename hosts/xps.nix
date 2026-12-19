@@ -1,16 +1,22 @@
 {
   pkgs,
+  lib,
   ...
 }: {
   imports = [
-    ./xps-hardware.nix
+    ../modules/disko.nix
   ];
 
   networking.hostName = "xps";
   system.stateVersion = "25.11";
 
-  # 减少 SSD 上的 atime 写入
-  fileSystems."/".options = ["noatime"];
+  # 磁盘布局由 disko 管理（与当前安装一致：1G ESP + ext4 root）
+  my.disk.device = "/dev/nvme0n1";
+
+  # 硬件配置由 nixos-facter 报告提供
+  hardware.facter.reportPath = ./xps-facter.json;
+
+  hardware.cpu.intel.updateMicrocode = lib.mkDefault true;
 
   # XPS 是 Intel 核显，需要 Intel 的 VA-API 驱动
   hardware.graphics.extraPackages = with pkgs; [
@@ -19,6 +25,12 @@
 
   # xps 需要的远程访问
   services.openssh.enable = true;
+  users.users.vincent.openssh.authorizedKeys.keys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBcihLrBD+neIj/jQlIlZTDOKmrf2QQMj+1TTU++zWNZ vincent@mac"
+  ];
+  users.users.root.openssh.authorizedKeys.keys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBcihLrBD+neIj/jQlIlZTDOKmrf2QQMj+1TTU++zWNZ vincent@mac"
+  ];
 
   # Intel 笔记本电源/温度管理
   services.thermald.enable = true;
