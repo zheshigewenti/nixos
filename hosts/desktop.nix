@@ -1,5 +1,4 @@
 {
-  config,
   lib,
   ...
 }: {
@@ -29,15 +28,4 @@
   # 机械盘上 fstrim 会报 "discard operation is not supported"；
   # 装在 SSD 上时把这行删掉即可恢复默认。
   services.fstrim.enable = lib.mkDefault false;
-
-  # 装完即可远程访问，以后不用再碰实体机。
-  services.openssh = {
-    enable = true;
-    settings.PermitRootLogin = "prohibit-password";
-  };
-  # 公钥放在 keys/desktop-authorized-keys.nix；为空时不设置。
-  users.users.vincent.openssh.authorizedKeys.keys =
-    lib.mkIf ((import ../keys/desktop-authorized-keys.nix) != [])
-    (import ../keys/desktop-authorized-keys.nix);
-
 }

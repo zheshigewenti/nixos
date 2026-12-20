@@ -1,9 +1,10 @@
 {
   pkgs,
-  lib,
+  inputs,
   ...
 }: {
   imports = [
+    inputs.nixos-hardware.nixosModules.dell-xps-13-9310
     ../modules/disko.nix
   ];
 
@@ -16,21 +17,9 @@
   # 硬件配置由 nixos-facter 报告提供
   hardware.facter.reportPath = ./xps-facter.json;
 
-  hardware.cpu.intel.updateMicrocode = lib.mkDefault true;
-
-  # XPS 是 Intel 核显，需要 Intel 的 VA-API 驱动
-  hardware.graphics.extraPackages = with pkgs; [
-    intel-media-driver
-  ];
-
-  # xps 需要的远程访问
-  services.openssh.enable = true;
-  users.users.vincent.openssh.authorizedKeys.keys = [
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBcihLrBD+neIj/jQlIlZTDOKmrf2QQMj+1TTU++zWNZ vincent@mac"
-  ];
-  users.users.root.openssh.authorizedKeys.keys = [
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBcihLrBD+neIj/jQlIlZTDOKmrf2QQMj+1TTU++zWNZ vincent@mac"
-  ];
+  # root 公钥保留给 nixos-anywhere / 远程维护使用
+  users.users.root.openssh.authorizedKeys.keys =
+    import ../keys/authorized-keys.nix;
 
   # Intel 笔记本电源/温度管理
   services.thermald.enable = true;

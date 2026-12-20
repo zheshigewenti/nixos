@@ -11,7 +11,7 @@
       lg = "lazygit";
       grep = "grep --color=auto -n";
       ls = "ls --color=auto";
-      update = "cd /home/vincent/nixos && sudo -E nixos-rebuild switch --flake .#$(hostname)";
+      update = "sudo nixos-rebuild switch --flake path:/home/vincent/nixos#$(hostname) --no-update-lock-file";
     };
     promptInit = ''
       export PROMPT='%F{cyan}%n@%m%f:%F{blue}%~%f$ '

@@ -3,7 +3,7 @@
     experimental-features = ["nix-command" "flakes"];
     substituters = [
       "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store"
-      "https://cache.nixos.org"
+      "https://cache.nixos.org/"
     ];
     extra-substituters = ["https://nix-community.cachix.org"];
     extra-trusted-public-keys = [

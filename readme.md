@@ -16,9 +16,9 @@ nix run github:nix-community/nixos-anywhere -- \
 - `path:$PWD` 让 flake 看到本地未提交的改动。
 - 会清空 `my.disk.device` 指向的整块磁盘。
 - 初始密码 `1234`，第一次登录后执行 `passwd` 改掉。
-- 装完 openssh 已启用，可以直接 `ssh vincent@<IP>`（需先在 `keys/desktop-authorized-keys.nix` 填入公钥）。
+- 装完 openssh 已启用，可以直接 `ssh -i ~/.ssh/vps vincent@<IP>`（两台机器共用 `keys/authorized-keys.nix` 里的公钥，密码登录已禁用）。
 - 只支持 UEFI；Legacy BIOS 需要把 `modules/disko.nix` 改成 MBR，并把 `modules/boot.nix` 的 systemd-boot 换成 GRUB。
-- `desktop.nix` 里还有 NVIDIA 配置，装到非 NVIDIA 机器时先删掉那一段。
+- `modules/ssh.nix` 统一开启 OpenSSH、禁用密码登录，并从 `keys/authorized-keys.nix` 读取共用公钥；`desktop.nix` 只需保留通用硬件模板配置。
 
 #### xps
 
@@ -41,8 +41,9 @@ nix run github:nix-community/nixos-anywhere -- \
 - `--generate-hardware-config nixos-facter` 会在目标机上生成硬件报告，写到 `hosts/xps-facter.json`，和 `desktop-facter.json` 一样由 `hardware.facter.reportPath` 引用。
 - `path:$PWD` 让 flake 看到本地未提交的改动。
 - 会清空 `/dev/nvme0n1` 整块磁盘；如果 XPS 只有 USB 有线网卡，kexec 后 RouterOS DHCP 可能分配新 IP（例如 `.16` → `.18`），`nixos-anywhere` 需要连接实际 IP，或先给有线网卡 MAC 在 RouterOS 做 Static Lease；也可以对已经进入 kexec 安装环境的新 IP 用 `--phases disko,install,reboot` 续装。
-- 装完 openssh 已启用，`hosts/xps.nix` 已配置 `vincent` 和 `root` 的 SSH authorizedKeys，可直接 `ssh -i ~/.ssh/vps vincent@<IP>`；初始密码 `1234`，第一次登录后执行 `passwd` 改掉。
-- XPS 私有配置只放在 `xps.nix`：Intel 核显驱动、thermald、Wireshark 权限、Dell 模块黑名单、CPU 限频等，不要复制到通用 `desktop.nix`。
+- 装完 openssh 已启用，`modules/ssh.nix` 统一配置 `vincent` 的共用公钥并禁用密码登录；`hosts/xps.nix` 额外允许 `root` 用同一公钥登录。可直接 `ssh -i ~/.ssh/vps vincent@<IP>`；初始密码 `1234`，第一次登录后执行 `passwd` 改掉。
+- XPS 导入 `nixos-hardware` 的 `dell-xps-13-9310` 模块处理机型 quirk（psmouse、QCA6390 固件、Intel GPU、指纹、fwupd、TLP 等）；`xps.nix` 只保留 thermald、Wireshark 权限、Dell 模块黑名单、CPU 限频、root 公钥等私有配置，不要复制到通用 `desktop.nix`。
+- `modules/power.nix` 暂时禁用 GNOME/GDM/logind 自动挂起和合盖挂起，避免 XPS 9310 suspend/resume 锁死；需要测试休眠时可手动执行 `systemctl suspend`。
 - sing-box 配置位于 `/home/vincent/.config/sing-box/config.json`，不在 NixOS 配置里管理，清盘后会丢失需要重新放回；NixOS 上 TUN 需要显式设置：
   ```json
   "mtu": 1500,
@@ -125,6 +126,6 @@ hosts/
   desktop.nix         # 通用安装模板（disko + nixos-anywhere + facter）
   desktop-facter.json # desktop的硬件报告（nixos-facter 生成）
 keys/
-  desktop-authorized-keys.nix # desktop的SSH公钥（装完即可远程登录）
+  authorized-keys.nix # 两台机器共用的SSH公钥
 ```
 

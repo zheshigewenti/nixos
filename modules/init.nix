@@ -3,6 +3,7 @@
     ./boot.nix
     ./nix.nix
     ./network.nix
+    ./ssh.nix
     ./singbox.nix
     ./gnome.nix
     ./graphics.nix
@@ -14,5 +15,6 @@
     ./fcitx5.nix
     ./nixvim.nix
     ./zsh.nix
+    ./power.nix
   ];
 }
